@@ -150,3 +150,49 @@ function analyse(source) {
   result.hidden = false;
   result.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
+
+/* --- PWA: camera / gallery buttons, install prompt, service worker --- */
+const cameraBtn = document.getElementById("cameraBtn");
+const galleryBtn = document.getElementById("galleryBtn");
+const cameraFile = document.getElementById("cameraFile");
+if (cameraBtn && cameraFile) {
+  cameraBtn.addEventListener("click", () => cameraFile.click());
+  cameraFile.addEventListener("change", () => {
+    if (cameraFile.files[0]) loadFile(cameraFile.files[0]);
+  });
+}
+if (galleryBtn) galleryBtn.addEventListener("click", () => fileInput.click());
+
+let deferredInstall = null;
+const installBtn = document.getElementById("installBtn");
+const installHint = document.getElementById("installHint");
+const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+if (!isStandalone && installHint) installHint.hidden = false;
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredInstall = e;
+  if (installBtn) installBtn.hidden = false;
+});
+if (installBtn) {
+  installBtn.addEventListener("click", async () => {
+    if (deferredInstall) {
+      deferredInstall.prompt();
+      await deferredInstall.userChoice;
+      deferredInstall = null;
+      installBtn.hidden = true;
+    } else if (installHint) {
+      installHint.hidden = false;
+      installHint.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  });
+}
+window.addEventListener("appinstalled", () => {
+  if (installBtn) installBtn.hidden = true;
+  if (installHint) installHint.hidden = true;
+});
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
+}

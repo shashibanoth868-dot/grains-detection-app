@@ -33,3 +33,25 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background
 footer{padding:26px 18px 34px;text-align:center}
 footer a{color:var(--blue)}
 @media(max-width:640px){.result{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}}
+
+/* PWA / mobile-first */
+body{padding-bottom:env(safe-area-inset-bottom)}
+.topbar{position:sticky;top:0;z-index:10;padding-top:env(safe-area-inset-top)}
+.install-btn{background:var(--orange);color:#fff;border:0;border-radius:999px;padding:9px 16px;font-weight:700;font-size:14px;cursor:pointer;min-height:44px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.action-btn{min-height:56px;border-radius:14px;border:1.5px solid var(--blue);background:#fff;color:var(--blue);font-size:16px;font-weight:700;cursor:pointer;padding:12px}
+.action-btn.primary{background:var(--blue);color:#fff}
+.action-btn:active{transform:scale(.98)}
+.install-hint{margin-top:12px;text-align:center}
+.chip{min-height:44px}
+@media(max-width:640px){
+  .wrap{padding:0 14px}
+  .hero{padding:26px 0 16px}
+  .card{padding:16px;border-radius:18px}
+  .drop{padding:30px 12px}
+  .actions{grid-template-columns:1fr}
+  .action-btn{min-height:60px;font-size:17px}
+  .samples{gap:8px}.chip{flex:1 1 40%}
+  .gh{display:none}
+  .verdict h2{font-size:32px}
+}

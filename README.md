@@ -53,6 +53,22 @@ analysis runs entirely in your browser (`index.html` + `style.css` +
 no photo is uploaded anywhere. You can also download this repo and
 double-click `index.html`.
 
+## Install as a mobile app (PWA) 📱
+
+The web version is a Progressive Web App (`manifest.json` + `sw.js`
+service worker + icons), so it installs on a phone and works offline
+after the first load:
+
+1. Open https://shashibanoth868-dot.github.io/grains-detection-app/
+   in **Chrome on Android**.
+2. Tap **Install app** on the page, or Chrome **⋮ menu → Add to Home
+   screen / Install app**.
+3. Tap **Install**. A **Grains** icon appears on your home screen and
+   opens full-screen like an app, with a **📸 Take photo** camera button
+   and a gallery picker.
+
+On iPhone: open the link in Safari → Share → **Add to Home Screen**.
+
 ## How to run (Python version)
 
 ```bash
