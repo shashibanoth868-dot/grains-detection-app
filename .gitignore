@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+model.json
+samples/
+data/train/*/*.jpg
+data/train/*/*.jpeg
+data/train/*/*.png
+.venv/
