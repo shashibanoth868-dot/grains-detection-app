@@ -1,12 +1,16 @@
 "use strict";
 /* Grains Detection PWA service worker: cache the app shell for offline use. */
-const CACHE = "grains-detection-v1";
+const CACHE = "grains-detection-v2";
 const ASSETS = [
   "./",
   "./index.html",
   "./style.css",
   "./script.js",
   "./manifest.json",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png",
+  "./icons/maskable-512.png",
+  "./icons/apple-touch-icon.png",
   "./icons/icon-192.svg",
   "./icons/icon-512.svg",
   "./icons/maskable-512.svg",
@@ -14,7 +18,11 @@ const ASSETS = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE)
+      /* Cache each asset independently so one missing file cannot
+         block service-worker installation (and thus PWA install). */
+      .then((cache) => Promise.allSettled(ASSETS.map((a) => cache.add(a))))
+      .then(() => self.skipWaiting())
   );
 });
 

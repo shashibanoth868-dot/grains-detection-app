@@ -11,15 +11,15 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Grains">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icons/icon-192.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icons/icon-192.svg">
+<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="topbar">
   <div class="wrap topbar-in">
     <div class="logo">🌾 Grains<span>Detection</span></div>
-    <button type="button" id="installBtn" class="install-btn" hidden>⬇ Install app</button>
+    <button type="button" id="installBtn" class="install-btn">⬇ Install app</button>
     <a class="gh" href="https://github.com/shashibanoth868-dot/grains-detection-app" target="_blank" rel="noopener">GitHub</a>
   </div>
 </header>
@@ -43,7 +43,10 @@
       <button type="button" id="galleryBtn" class="action-btn">🖼 Choose from gallery</button>
       <input type="file" id="cameraFile" accept="image/*" capture="environment" hidden>
     </div>
-    <p id="installHint" class="muted small install-hint" hidden>Tip: tap <b>Install app</b> above, or in Chrome tap ⋮ menu → <b>Add to Home screen</b> to use this like a mobile app.</p>
+    <div id="installHint" class="install-hint" hidden>
+      <p><b>Install cheyyali ante:</b></p>
+      <p id="installSteps"></p>
+    </div>
 
     <div class="samples">
       <span class="muted">No photo? Try a sample:</span>

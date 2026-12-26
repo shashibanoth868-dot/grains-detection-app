@@ -166,8 +166,31 @@ if (galleryBtn) galleryBtn.addEventListener("click", () => fileInput.click());
 let deferredInstall = null;
 const installBtn = document.getElementById("installBtn");
 const installHint = document.getElementById("installHint");
+const installSteps = document.getElementById("installSteps");
 const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
-if (!isStandalone && installHint) installHint.hidden = false;
+const ua = navigator.userAgent || "";
+const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const isAndroid = /Android/.test(ua);
+
+/* Install button is ALWAYS visible (unless already installed).
+   Chrome only fires beforeinstallprompt on Android/desktop when criteria
+   are met; iPhone Chrome can never install — Safari is required there. */
+function installInstructions() {
+  if (isIOS) {
+    return "iPhone lo Chrome nunchi install kadhu. <b>Safari</b> lo ee page open cheyyi → kinda <b>Share</b> (⬆) tap cheyyi → <b>Add to Home Screen</b> → <b>Add</b>. App icon home screen mida vastundi.";
+  }
+  if (isAndroid) {
+    return "Chrome lo paina <b>⋮ menu</b> tap cheyyi → <b>Install app</b> leda <b>Add to Home screen</b> → <b>Install</b>. Option kanipinchakapothe page refresh chesi koncham sepu wait cheyyi.";
+  }
+  return "Chrome address bar right side <b>install icon</b> (⬇) click cheyyi, leda ⋮ menu → <b>Cast, save and share</b> → <b>Install page as app</b>.";
+}
+if (installSteps) installSteps.innerHTML = installInstructions();
+if (isStandalone) {
+  if (installBtn) installBtn.hidden = true;
+  if (installHint) installHint.hidden = true;
+} else if (installBtn) {
+  installBtn.hidden = false;
+}
 window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
   deferredInstall = e;
@@ -177,9 +200,9 @@ if (installBtn) {
   installBtn.addEventListener("click", async () => {
     if (deferredInstall) {
       deferredInstall.prompt();
-      await deferredInstall.userChoice;
+      const choice = await deferredInstall.userChoice;
       deferredInstall = null;
-      installBtn.hidden = true;
+      if (choice && choice.outcome === "accepted") installBtn.hidden = true;
     } else if (installHint) {
       installHint.hidden = false;
       installHint.scrollIntoView({ behavior: "smooth", block: "center" });

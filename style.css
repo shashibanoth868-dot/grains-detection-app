@@ -55,3 +55,5 @@ body{padding-bottom:env(safe-area-inset-bottom)}
   .gh{display:none}
   .verdict h2{font-size:32px}
 }
+.install-hint{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:14px 16px;margin-top:14px;text-align:left;font-size:15px}
+.install-hint p{margin:4px 0}
