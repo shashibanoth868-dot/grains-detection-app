@@ -42,7 +42,18 @@ from an image and compare them with the average features of each grain class.
 - OpenCV (optional, for future image-processing features)
 - Machine learning: feature extraction + nearest-centroid classification
 
-## How to run
+## Use it in Chrome (web version) 🌐
+
+**Live:** https://shashibanoth868-dot.github.io/grains-detection-app/
+
+Open the link, upload a grain photo (or tap a sample), and the page
+predicts rice / wheat / maize / millet with a confidence score. The
+analysis runs entirely in your browser (`index.html` + `style.css` +
+`script.js`, same colour/texture + nearest-centroid idea as `main.py`) —
+no photo is uploaded anywhere. You can also download this repo and
+double-click `index.html`.
+
+## How to run (Python version)
 
 ```bash
 pip install -r requirements.txt
@@ -65,6 +76,8 @@ python main.py predict path/to/image.jpg
 
 ```
 grains-detection-app/
+├── index.html         # web version: upload a photo in Chrome
+├── style.css / script.js
 ├── main.py            # feature extraction, model, train / predict / demo
 ├── requirements.txt
 ├── data/train/        # put your labelled training photos here
@@ -83,4 +96,3 @@ grains-detection-app/
 - Collect a real labelled grain-photo dataset
 - Train a CNN (TensorFlow/PyTorch) and compare accuracy
 - Add OpenCV contour features (grain size/shape, counting grains)
-- Simple web UI to upload a photo and see the prediction

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grains Detection — Rice, Wheat, Maize, Millet</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <div class="logo">🌾 Grains<span>Detection</span></div>
+    <a class="gh" href="https://github.com/shashibanoth868-dot/grains-detection-app" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Which grain is this?</h1>
+    <p>Upload a grain photo. The page analyses its colour and texture right in your browser and predicts <b>rice, wheat, maize or millet</b> with a confidence score. No photo is uploaded anywhere.</p>
+  </section>
+
+  <section class="card">
+    <div id="drop" class="drop" tabindex="0" role="button" aria-label="Upload a grain photo">
+      <div class="drop-icon">📷</div>
+      <p><b>Tap to upload a grain photo</b></p>
+      <p class="muted">or drag &amp; drop an image here · JPG / PNG</p>
+      <input type="file" id="file" accept="image/*" hidden>
+    </div>
+
+    <div class="samples">
+      <span class="muted">No photo? Try a sample:</span>
+      <button type="button" class="chip" data-sample="rice">🍚 Rice</button>
+      <button type="button" class="chip" data-sample="wheat">🌾 Wheat</button>
+      <button type="button" class="chip" data-sample="maize">🌽 Maize</button>
+      <button type="button" class="chip" data-sample="millet">🟤 Millet</button>
+    </div>
+
+    <div id="result" class="result" hidden>
+      <div class="preview-box">
+        <img id="preview" alt="Uploaded grain photo">
+        <canvas id="work" width="64" height="64" hidden></canvas>
+      </div>
+      <div class="verdict">
+        <p class="muted small">Prediction</p>
+        <h2 id="label">—</h2>
+        <p id="confidence" class="confidence"></p>
+        <div id="bars"></div>
+        <p id="features" class="muted small"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid">
+    <div class="mini"><span>🍚</span><h3>Rice</h3><p>Pale cream, long and thin grains.</p></div>
+    <div class="mini"><span>🌾</span><h3>Wheat</h3><p>Golden brown, oval grains.</p></div>
+    <div class="mini"><span>🌽</span><h3>Maize</h3><p>Bright yellow, big round kernels.</p></div>
+    <div class="mini"><span>🟤</span><h3>Millet</h3><p>Dark brown, small round grains.</p></div>
+  </section>
+
+  <p class="note">Honest note: this is a learning/demo project. It uses simple colour + texture features and a nearest-centroid classifier in JavaScript — not deep learning and not trained on a large real dataset, so real photos with mixed lighting or backgrounds can be wrong. For best results, fill the photo with one grain type on a plain background.</p>
+</main>
+
+<footer class="wrap muted small">Built by Banoth Shashikanth · CSE, IIT BHU · <a href="https://github.com/shashibanoth868-dot/grains-detection-app">Source on GitHub</a></footer>
+<script src="script.js"></script>
+</body>
+</html>
