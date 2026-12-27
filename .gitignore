@@ -1,8 +1,11 @@
 __pycache__/
 *.pyc
-model.json
-samples/
-data/train/*/*.jpg
-data/train/*/*.jpeg
-data/train/*/*.png
+venv/
 .venv/
+uploads/*
+!uploads/.gitkeep
+database/*.db
+# Raw dataset bulk is collected by scripts/collect_dataset.py (see dataset/manifest.json)
+dataset/train/
+dataset/val/
+dataset/test/

@@ -1,0 +1,43 @@
+SpiceAI classification report (TEST split only)
+============================================================
+Model type:        HistGradientBoosting
+Model version:     spiceai-classical-1.0.0
+Trained at (UTC):  2026-12-27T13:48:32.061357+00:00
+Approach:          classical ML (scikit-learn) on engineered image features;
+                   PyTorch transfer learning was infeasible in this environment
+                   (no GPU, tight RAM). See training/features.py.
+Test images scored: 129 (raw on disk: 133; corrupt/duplicate files excluded
+                   from scoring are listed in reports/training_log.json)
+Uncertain rate (top confidence < 0.45): 60.47%
+
+               precision    recall  f1-score   support
+
+     turmeric       0.60      0.43      0.50         7
+   red_chilli       0.38      0.43      0.40         7
+ black_pepper       0.09      0.20      0.12         5
+        cumin       0.00      0.00      0.00         6
+    coriander       0.30      0.43      0.35         7
+     cardamom       0.30      0.43      0.35         7
+       cloves       0.50      0.29      0.36         7
+     cinnamon       0.50      0.50      0.50         6
+mustard_seeds       0.00      0.00      0.00         7
+    fenugreek       0.11      0.14      0.12         7
+       fennel       0.33      0.29      0.31         7
+       ginger       0.25      0.14      0.18         7
+       garlic       0.38      0.43      0.40         7
+   star_anise       0.67      0.29      0.40         7
+       nutmeg       0.00      0.00      0.00         7
+     bay_leaf       0.38      0.43      0.40         7
+      saffron       0.12      0.29      0.17         7
+  poppy_seeds       0.00      0.00      0.00         4
+ sesame_seeds       0.60      0.43      0.50         7
+   dry_ginger       0.33      0.33      0.33         3
+
+     accuracy                           0.28       129
+    macro avg       0.29      0.27      0.27       129
+ weighted avg       0.30      0.28      0.28       129
+
+History note: training.history points in metrics.json were measured at
+iteration checkpoints during train.py (see history_iterations in
+reports/training_log.json); loss is log-loss. epochs = final iteration
+count (boosting rounds / trees) of the selected checkpoint.

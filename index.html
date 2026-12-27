@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Grains Detection — Rice, Wheat, Maize, Millet</title>
-<meta name="description" content="Detect rice, wheat, maize or millet from a photo, right on your phone.">
-<meta name="theme-color" content="#1d4ed8">
+<title>SpiceAI — AI Spice Identification</title>
+<meta name="description" content="Identify 20 Indian spices from a photo with AI. Explore spices, compare, and learn.">
+<meta name="theme-color" content="#06281c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Grains">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SpiceAI">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -18,70 +18,182 @@
 <body>
 <header class="topbar">
   <div class="wrap topbar-in">
-    <div class="logo">🌾 Grains<span>Detection</span></div>
-    <button type="button" id="installBtn" class="install-btn">⬇ Install app</button>
-    <a class="gh" href="https://github.com/shashibanoth868-dot/grains-detection-app" target="_blank" rel="noopener">GitHub</a>
+    <button class="logo" data-nav="home" aria-label="SpiceAI home">🌿 Spice<span>AI</span></button>
+    <nav class="nav" id="mainNav">
+      <button data-nav="home">Home</button>
+      <button data-nav="detect">Detect</button>
+      <button data-nav="explore">Explore Spices</button>
+      <button data-nav="history">History</button>
+      <button data-nav="performance">Model Performance</button>
+      <button data-nav="compare">Compare</button>
+      <button data-nav="assistant">AI Assistant</button>
+      <button data-nav="about">About</button>
+      <button data-nav="settings">Settings</button>
+    </nav>
+    <button type="button" id="installBtn" class="btn gold small">⬇ Install app</button>
   </div>
 </header>
 
+<div id="backendBanner" class="banner" hidden>
+  ⚠️ Backend not connected — run <code>python app.py</code> locally for AI detection.
+  Explore, Compare and the AI Assistant still work with built-in spice data.
+</div>
+
 <main class="wrap">
-  <section class="hero">
-    <h1>Which grain is this?</h1>
-    <p>Upload a grain photo. The page analyses its colour and texture right in your browser and predicts <b>rice, wheat, maize or millet</b> with a confidence score. No photo is uploaded anywhere.</p>
-  </section>
-
-  <section class="card">
-    <div id="drop" class="drop" tabindex="0" role="button" aria-label="Upload a grain photo">
-      <div class="drop-icon">📷</div>
-      <p><b>Tap to upload a grain photo</b></p>
-      <p class="muted">or drag &amp; drop an image here · JPG / PNG</p>
-      <input type="file" id="file" accept="image/*" hidden>
-    </div>
-
-    <div class="actions">
-      <button type="button" id="cameraBtn" class="action-btn primary">📸 Take photo</button>
-      <button type="button" id="galleryBtn" class="action-btn">🖼 Choose from gallery</button>
-      <input type="file" id="cameraFile" accept="image/*" capture="environment" hidden>
-    </div>
-    <div id="installHint" class="install-hint" hidden>
-      <p><b>Install cheyyali ante:</b></p>
-      <p id="installSteps"></p>
-    </div>
-
-    <div class="samples">
-      <span class="muted">No photo? Try a sample:</span>
-      <button type="button" class="chip" data-sample="rice">🍚 Rice</button>
-      <button type="button" class="chip" data-sample="wheat">🌾 Wheat</button>
-      <button type="button" class="chip" data-sample="maize">🌽 Maize</button>
-      <button type="button" class="chip" data-sample="millet">🟤 Millet</button>
-    </div>
-
-    <div id="result" class="result" hidden>
-      <div class="preview-box">
-        <img id="preview" alt="Uploaded grain photo">
-        <canvas id="work" width="64" height="64" hidden></canvas>
+  <section class="view" id="view-home">
+    <div class="hero">
+      <h1>Which spice is this? 🌶️</h1>
+      <p>Upload a photo and SpiceAI identifies <b>20 Indian spices</b> — turmeric to saffron — with a confidence score, top-3 matches and full spice details in English, Hindi and Telugu.</p>
+      <div class="hero-actions">
+        <button class="btn gold" data-nav="detect">📷 Detect a spice</button>
+        <button class="btn ghost" data-nav="explore">Explore 20 spices</button>
       </div>
-      <div class="verdict">
-        <p class="muted small">Prediction</p>
-        <h2 id="label">—</h2>
-        <p id="confidence" class="confidence"></p>
-        <div id="bars"></div>
-        <p id="features" class="muted small"></p>
+    </div>
+    <div class="stats" id="dashStats"></div>
+    <div class="grid2">
+      <div class="card glass">
+        <h2>Recent detections</h2>
+        <div id="recentList"><p class="muted">Loading…</p></div>
+      </div>
+      <div class="card glass">
+        <h2>Model &amp; dataset</h2>
+        <div id="modelInfo"><p class="muted">Loading…</p></div>
       </div>
     </div>
   </section>
 
-  <section class="grid">
-    <div class="mini"><span>🍚</span><h3>Rice</h3><p>Pale cream, long and thin grains.</p></div>
-    <div class="mini"><span>🌾</span><h3>Wheat</h3><p>Golden brown, oval grains.</p></div>
-    <div class="mini"><span>🌽</span><h3>Maize</h3><p>Bright yellow, big round kernels.</p></div>
-    <div class="mini"><span>🟤</span><h3>Millet</h3><p>Dark brown, small round grains.</p></div>
+  <section class="view" id="view-detect" hidden>
+    <h1 class="page-title">Detect a spice</h1>
+    <div class="card glass">
+      <div id="drop" class="drop" tabindex="0" role="button" aria-label="Upload a spice photo">
+        <div class="drop-icon">📷</div>
+        <p><b>Drag &amp; drop a spice photo here</b></p>
+        <p class="muted">or tap to choose · JPG / PNG · max 8 MB</p>
+        <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden>
+      </div>
+      <div id="previewBox" hidden>
+        <img id="previewImg" alt="Uploaded spice photo">
+        <div class="row">
+          <button class="btn ghost small" id="removeBtn">✕ Remove</button>
+          <button class="btn ghost small" id="replaceBtn">↻ Replace</button>
+        </div>
+      </div>
+      <div class="row wrap-row">
+        <button class="btn gold" id="detectBtn" disabled>🔍 Detect spice</button>
+        <button class="btn ghost" id="webcamBtn">📹 Use webcam</button>
+        <button class="btn ghost" id="batchBtn">🗂 Batch upload</button>
+        <input type="file" id="batchInput" accept=".jpg,.jpeg,.png" multiple hidden>
+      </div>
+      <div id="webcamBox" hidden>
+        <video id="webcamVideo" autoplay playsinline></video>
+        <div class="row">
+          <button class="btn gold small" id="captureBtn">📸 Capture</button>
+          <button class="btn ghost small" id="webcamStopBtn">Stop camera</button>
+        </div>
+      </div>
+      <p id="detectError" class="error" hidden></p>
+      <div id="resultPanel" hidden></div>
+      <div id="batchPanel" hidden></div>
+    </div>
   </section>
 
-  <p class="note">Honest note: this is a learning/demo project. It uses simple colour + texture features and a nearest-centroid classifier in JavaScript — not deep learning and not trained on a large real dataset, so real photos with mixed lighting or backgrounds can be wrong. For best results, fill the photo with one grain type on a plain background.</p>
+  <section class="view" id="view-explore" hidden>
+    <h1 class="page-title">Explore spices</h1>
+    <div class="toolbar card glass">
+      <input type="search" id="spiceSearch" placeholder="Search name, Hindi, Telugu, scientific…">
+      <select id="spiceCategory">
+        <option value="all">All categories</option>
+        <option value="whole">Whole</option>
+        <option value="powder">Powder</option>
+        <option value="both">Whole &amp; powder</option>
+      </select>
+      <select id="spiceSort">
+        <option value="name">Sort A → Z</option>
+        <option value="name_desc">Sort Z → A</option>
+        <option value="category">Sort by category</option>
+      </select>
+    </div>
+    <div class="spice-grid" id="spiceGrid"></div>
+  </section>
+
+  <section class="view" id="view-history" hidden>
+    <h1 class="page-title">Detection history</h1>
+    <div class="toolbar card glass">
+      <input type="search" id="historySearch" placeholder="Search predicted spice…">
+      <input type="date" id="historyDate">
+      <button class="btn ghost small" id="historyClear">Clear filters</button>
+      <a class="btn gold small" id="historyCsv" href="#" download>⬇ Export CSV</a>
+    </div>
+    <div id="historyList"></div>
+  </section>
+
+  <section class="view" id="view-performance" hidden>
+    <h1 class="page-title">Model performance</h1>
+    <div id="perfContent"><p class="muted">Loading…</p></div>
+  </section>
+
+  <section class="view" id="view-compare" hidden>
+    <h1 class="page-title">Compare two spices</h1>
+    <div class="toolbar card glass">
+      <select id="compareA"></select>
+      <span class="vs">vs</span>
+      <select id="compareB"></select>
+    </div>
+    <div id="compareResult" class="grid2"></div>
+  </section>
+
+  <section class="view" id="view-assistant" hidden>
+    <h1 class="page-title">AI Assistant</h1>
+    <p class="muted">Ask about uses, storage, differences or identification tips. Answers come only from the SpiceAI database — if it isn't there, I'll say so.</p>
+    <div class="card glass">
+      <div id="chatBox" class="chat"></div>
+      <div class="row">
+        <input type="text" id="chatInput" placeholder="e.g. How do I store turmeric? Difference between cumin and carom?">
+        <button class="btn gold" id="chatSend">Ask</button>
+      </div>
+      <div class="row wrap-row" id="chatChips"></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-about" hidden>
+    <h1 class="page-title">About SpiceAI</h1>
+    <div class="card glass prose">
+      <p><b>SpiceAI</b> identifies 20 common Indian spices from a photo using a machine-learning model trained on a labelled spice image dataset, and pairs each prediction with curated information — scientific name, Hindi and Telugu names, culinary uses, storage and varieties.</p>
+      <p>It is an upgrade of the earlier Grains Detection project by <b>Banoth Shashikanth</b> (CSE, IIT BHU). The frontend is a progressive web app: install it on your phone, explore spices offline, and connect it to the local Flask backend (<code>python app.py</code>) for live AI detection.</p>
+      <p><b>Honest limits:</b> predictions depend on photo quality and how similar spices look (for example cumin vs carom seeds). When confidence is low, SpiceAI says so instead of guessing. Nutrition notes are general facts only, not medical advice.</p>
+      <p><a href="https://github.com/shashibanoth868-dot/grains-detection-app" target="_blank" rel="noopener">Source on GitHub</a></p>
+    </div>
+  </section>
+
+  <section class="view" id="view-settings" hidden>
+    <h1 class="page-title">Settings</h1>
+    <div class="card glass prose">
+      <label>Backend API base URL
+        <input type="text" id="apiBaseInput" placeholder="Leave empty for same origin, e.g. http://localhost:5000">
+      </label>
+      <p class="muted small">Saved in your browser (localStorage). Use this when the page is hosted on GitHub Pages but the Flask backend runs on your computer.</p>
+      <label>Confidence threshold for “uncertain” display (%)
+        <input type="number" id="thresholdInput" min="0" max="100" step="5">
+      </label>
+      <p class="muted small">Results below this confidence show the “upload a clearer image” message. The backend also flags uncertain results itself.</p>
+      <p><b>Theme:</b> SpiceAI uses a fixed premium dark-green &amp; gold theme designed for spice photography; there is no light mode.</p>
+      <div class="row">
+        <button class="btn gold small" id="settingsSave">Save settings</button>
+        <span id="settingsSaved" class="muted small"></span>
+      </div>
+    </div>
+  </section>
 </main>
 
-<footer class="wrap muted small">Built by Banoth Shashikanth · CSE, IIT BHU · <a href="https://github.com/shashibanoth868-dot/grains-detection-app">Source on GitHub</a></footer>
+<div id="spiceModal" class="modal" hidden>
+  <div class="modal-card glass">
+    <button class="modal-close" id="modalClose" aria-label="Close">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<footer class="wrap muted small">SpiceAI · Built by Banoth Shashikanth · CSE, IIT BHU ·
+  <a href="https://github.com/shashibanoth868-dot/grains-detection-app">GitHub</a></footer>
 <script src="script.js"></script>
 </body>
 </html>

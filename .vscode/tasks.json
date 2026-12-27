@@ -1,0 +1,18 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "SpiceAI: Install requirements",
+      "type": "shell",
+      "command": "${command:python.interpreterPath} -m pip install -r requirements.txt",
+      "problemMatcher": []
+    },
+    {
+      "label": "SpiceAI: Run app",
+      "type": "shell",
+      "command": "${command:python.interpreterPath} app.py",
+      "isBackground": true,
+      "problemMatcher": []
+    }
+  ]
+}

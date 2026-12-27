@@ -1,6 +1,7 @@
 "use strict";
-/* Grains Detection PWA service worker: cache the app shell for offline use. */
-const CACHE = "grains-detection-v2";
+/* SpiceAI PWA service worker: cache the app shell for offline use.
+   API calls (/api/) are never cached — detection needs the live backend. */
+const CACHE = "spiceai-v1";
 const ASSETS = [
   "./",
   "./index.html",
@@ -36,6 +37,7 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  if (new URL(event.request.url).pathname.includes("/api/")) return; // live only
   event.respondWith(
     fetch(event.request)
       .then((response) => {

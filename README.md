@@ -1,114 +1,224 @@
-# Grains Detection App 🌾
+# SpiceAI — Intelligent Spice Recognition & Classification System
 
-A small machine-learning learning project that **classifies a grain image**
-(rice / wheat / maize / millet) using hand-crafted **colour and texture
-features** with a nearest-centroid classifier, built with Python, Pillow
-and NumPy.
+SpiceAI is an AI-powered spice detection application. Upload or capture a spice
+photo and the trained model predicts which of 20 supported spices it is, with a
+confidence score, top-3 predictions, spice information, detection history,
+feedback, reports and a model-performance dashboard.
 
-## Problem
+> This project is the upgraded version of the earlier **Grains Detection** app
+> (same repository). The old grains version is preserved in git history.
 
-Identifying grain type from a photo is a useful first step for things like
-grain sorting, quality checking and inventory in agriculture. This project
-explores the simplest possible approach: extract colour/texture features
-from an image and compare them with the average features of each grain class.
+**Supported spices (20):** turmeric, red chilli, black pepper, cumin, coriander,
+cardamom, cloves, cinnamon, mustard seeds, fenugreek, fennel, ginger, garlic,
+star anise, nutmeg, bay leaf, saffron, poppy seeds, sesame seeds, dry ginger.
 
-## Honest scope ⚠️
+## Honest model note (read this)
 
-- This is a **learning / demo project**, not a production model.
-- It does **not** use deep learning and is **not** trained on a large real
-  dataset, so **no high real-world accuracy is claimed**.
-- The built-in demo generates **synthetic** sample images (coloured grain-like
-  shapes) and tests on more synthetic images — those are easy to classify.
-- Real photos (mixed lighting, backgrounds, varieties, broken grains) are
-  much harder. The next step would be collecting a labelled photo dataset
-  and training a CNN with TensorFlow/PyTorch; the train/predict structure
-  here is ready for that upgrade.
+The model in this repo is a **real trained model**, but it is **classical ML**
+(scikit-learn HistGradientBoosting on engineered colour/texture/shape features),
+not a PyTorch CNN. PyTorch transfer learning (ResNet/EfficientNet) was the
+original plan, but the build environment had no GPU and very little free RAM,
+so a CNN could not be trained there. The code is structured so a CNN feature
+extractor can replace `training/features.py` later.
 
-## Features
+Measured on the held-out test set (see `reports/metrics.json`): **test accuracy
+≈ 28%** across 20 classes (random guessing = 5%). That is weak, and the app
+says so: low-confidence predictions show *"Unable to identify this spice
+confidently. Please upload a clearer image."* instead of pretending. More data
+per class and a CNN are the real fixes. No accuracy number in the app is
+invented — every statistic comes from `reports/metrics.json`, produced by
+`evaluate.py` on the test split.
 
-- Colour features: mean/std of R, G, B, saturation, brightness, colour histogram
-- Texture features: gradient strength and edge density
-- Nearest-centroid classifier (simple, explainable ML) with a confidence score
-- Train from your own photos: `data/train/<class>/*.jpg`
-- Synthetic sample generator for a quick demo
-- Optional OpenCV support: the code runs with Pillow + NumPy; OpenCV can be
-  added later for contour/shape features (see `requirements.txt`)
+## Problem statement
 
-## Tech
+Identifying Indian spices from photos is hard for beginners: many seeds look
+alike (cumin vs fennel, mustard vs poppy), and whole vs powdered forms differ.
+SpiceAI gives a quick first identification plus curated information (scientific
+name, Hindi/Telugu names, uses, storage) in one app.
 
-- Python 3
-- Pillow (image loading/drawing)
-- NumPy (feature maths)
-- OpenCV (optional, for future image-processing features)
-- Machine learning: feature extraction + nearest-centroid classification
+## Objectives
 
-## Use it in Chrome (web version) 🌐
+- Real dataset of spice images with licences recorded.
+- Actual model training + honest evaluation (accuracy/precision/recall/F1,
+  confusion matrix, per-class metrics).
+- Premium dark-green/gold web app: dashboard, detect (upload/webcam/batch),
+  explore, history, model performance, compare, AI assistant, voice (en/hi/te),
+  PDF/CSV reports, feedback.
+- Beginner-friendly: runs locally on Windows from VS Code.
 
-**Live:** https://shashibanoth868-dot.github.io/grains-detection-app/
+## Technology stack
 
-Open the link, upload a grain photo (or tap a sample), and the page
-predicts rice / wheat / maize / millet with a confidence score. The
-analysis runs entirely in your browser (`index.html` + `style.css` +
-`script.js`, same colour/texture + nearest-centroid idea as `main.py`) —
-no photo is uploaded anywhere. You can also download this repo and
-double-click `index.html`.
+- Frontend: HTML/CSS/JavaScript (no build step), PWA (manifest + service worker)
+- Backend: Python + Flask, SQLite
+- ML: Pillow + NumPy feature extraction, scikit-learn classifier, Matplotlib reports
+- Dataset: Wikimedia Commons images (free licences, see `dataset/manifest.json`)
 
-## Install as a mobile app (PWA) 📱
+## Dataset
 
-The web version is a Progressive Web App (`manifest.json` + `sw.js`
-service worker + icons), so it installs on a phone and works offline
-after the first load:
+- Source: Wikimedia Commons (CC0 / CC BY / CC BY-SA / GFDL / public domain),
+  collected by `scripts/collect_dataset.py`; per-image source URL, licence and
+  author are in `dataset/manifest.json`.
+- 942 images, 20 classes. 17 classes × 50 images, bay leaf 47, poppy seeds 27,
+  dry ginger 18 (genuinely scarce on Commons — counts are honest, not padded).
+- Split 70/15/15 train/val/test (659/150/133), seed 42, near-duplicates grouped
+  into the same split to avoid leakage; exact duplicates removed.
+- Raw images are **not** committed to GitHub (148 MB); rebuild them with
+  `python scripts/collect_dataset.py`. The trained model and reports **are**
+  committed, so the app runs without the dataset.
 
-1. Open https://shashibanoth868-dot.github.io/grains-detection-app/
-   in **Chrome on Android**.
-2. Tap **Install app** on the page, or Chrome **⋮ menu → Add to Home
-   screen / Install app**.
-3. Tap **Install**. A **Grains** icon appears on your home screen and
-   opens full-screen like an app, with a **📸 Take photo** camera button
-   and a gallery picker.
+## Preprocessing
 
-On iPhone: open the link in Safari → Share → **Add to Home Screen**.
+`preprocess.py`: image verification, corrupt removal, SHA-256 duplicate
+detection, resizing, and identity-preserving augmentation (flip, rotate, crop,
+brightness/contrast/saturation — no hue shift, because colour identifies spices).
 
-## How to run (Python version)
+## Model architecture
+
+257-dimensional engineered features (RGB+HSV colour histograms/moments, spatial
+colour, LBP texture, gradient histograms, shape/Hu moments) →
+scikit-learn classifier chosen by validation accuracy among candidates
+(HistGradientBoosting won). Confidence threshold 0.45 → uncertain message.
+
+## Training procedure
 
 ```bash
+python train.py            # full: candidates + augmentation x3
+python train.py --fast     # quicker, fewer candidates
+python evaluate.py         # test-set metrics -> reports/
+```
+
+Outputs: `models/model.pkl`, `models/labels.json`, `reports/metrics.json`,
+`reports/confusion_matrix.png`, `reports/training_curves.png`,
+`reports/dataset_distribution.png`, `reports/classification_report.txt`.
+
+## Application architecture
+
+```
+index.html / style.css / script.js   Frontend SPA (also GitHub Pages shell)
+app.py                               Flask backend + REST APIs
+spice_data.py                        Curated info for 20 spices
+predict.py                           Loads models/model.pkl, predict_image()
+preprocess.py / train.py / evaluate.py  ML pipeline
+training/features.py                 Shared feature extraction
+scripts/collect_dataset.py           Dataset builder (Wikimedia Commons)
+dataset/                             manifest.json + README (images rebuilt locally)
+models/                              Trained model + labels
+reports/                             Real evaluation metrics + graphs
+database/                            SQLite (auto-created)
+uploads/                             User uploads (local only)
+.vscode/                             VS Code run/debug configs
+```
+
+APIs: `POST /api/predict`, `POST /api/predict/batch`, `GET /api/spices`,
+`GET /api/spices/<id>`, `GET /api/history`, `DELETE /api/history/<id>`,
+`GET /api/model-performance`, `POST /api/feedback`, plus dashboard, PDF report
+and CSV export endpoints.
+
+> **GitHub Pages note:** Pages can only serve the static frontend shell
+> (Explore/Compare/Assistant work offline). AI detection needs the Flask
+> backend running locally — Pages cannot run Python.
+
+---
+
+# Beginner setup — Windows + VS Code (step by step)
+
+## Step 0: Install tools (one time)
+
+1. **Browser:** install [VS Code](https://code.visualstudio.com/) and
+   [Python 3.12](https://www.python.org/downloads/) — tick
+   **"Add python.exe to PATH"** during Python install.
+2. **VS Code:** open it, go to Extensions (left sidebar), install **Python**
+   (by Microsoft). This repo's `.vscode/extensions.json` also recommends it.
+
+## Step 1: Get the code
+
+**Option A — clone (first time), Terminal/PowerShell:**
+
+```powershell
+git clone https://github.com/shashibanoth868-dot/grains-detection-app.git
+cd grains-detection-app
+code .
+```
+
+**Option B — pull (you already cloned), VS Code terminal:**
+
+```powershell
+git pull
+```
+
+**Option C — zip:** unzip the SpiceAI zip, then in VS Code
+**File → Open Folder…** and select the unzipped folder.
+
+## Step 2: Create the virtual environment (VS Code terminal)
+
+Open the terminal in VS Code with **Terminal → New Terminal** (PowerShell), then:
+
+```powershell
+py -m venv venv
+venv\Scripts\activate
+```
+
+You should see `(venv)` at the start of the prompt. If PowerShell blocks the
+activate script, run once:
+`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` and try again.
+
+## Step 3: Select the interpreter (VS Code)
+
+Press **Ctrl+Shift+P** → **Python: Select Interpreter** → choose
+`venv\Scripts\python.exe`. (`.vscode/settings.json` already points there.)
+
+## Step 4: Install dependencies (VS Code terminal)
+
+```powershell
+python -m pip install --upgrade pip
 pip install -r requirements.txt
-
-# Quick demo: generate synthetic samples, train, and test
-python main.py --demo
-
-# Train on your own photos (one subfolder per grain class)
-#   data/train/rice/*.jpg
-#   data/train/wheat/*.jpg
-#   data/train/maize/*.jpg
-#   data/train/millet/*.jpg
-python main.py train --data data/train
-
-# Predict the grain in one image
-python main.py predict path/to/image.jpg
 ```
 
-## Project structure
+Expected: Flask, Pillow, NumPy, scikit-learn, Matplotlib install without errors.
 
+## Step 5: Run the app
+
+Either press **F5** (uses `.vscode/launch.json` → "SpiceAI: Run Flask App"),
+or in the VS Code terminal:
+
+```powershell
+python app.py
 ```
-grains-detection-app/
-├── index.html         # web version: upload a photo in Chrome
-├── style.css / script.js
-├── main.py            # feature extraction, model, train / predict / demo
-├── requirements.txt
-├── data/train/        # put your labelled training photos here
-└── tests/             # simple test for the demo pipeline
+
+Expected output: `Running on http://127.0.0.1:5000`.
+Open that address in your **browser**. Stop the server with **Ctrl+C**.
+
+## Step 6 (optional): Rebuild dataset + retrain
+
+```powershell
+python scripts/collect_dataset.py   # downloads ~942 images from Wikimedia Commons
+python train.py                     # trains model -> models/model.pkl
+python evaluate.py                  # test metrics -> reports/
+python predict.py path\to\photo.jpg # quick CLI prediction test
 ```
 
-## What I practised
+## Common errors
 
-- Image feature extraction (colour histograms, texture/gradient features)
-- Building a simple ML classifier from scratch with NumPy
-- Train/test split and measuring accuracy honestly
-- Structuring a Python ML project with a CLI
+- **`python` not recognised** → reinstall Python with "Add to PATH", or use `py`.
+- **Port 5000 in use** → close the other app, or run
+  `$env:PORT=5001; python app.py` and open `http://127.0.0.1:5001`.
+- **"Model not trained yet"** → `models/model.pkl` missing; run Step 6 training,
+  then restart `python app.py`.
+- **Webcam blocked** → allow camera permission in the browser; camera needs
+  `localhost` or HTTPS.
+- **Wrong predictions / low confidence** → expected at current accuracy; use a
+  clear, close-up photo of one spice on a plain background.
 
 ## Future improvements
 
-- Collect a real labelled grain-photo dataset
-- Train a CNN (TensorFlow/PyTorch) and compare accuracy
-- Add OpenCV contour features (grain size/shape, counting grains)
+- PyTorch CNN transfer learning (ResNet/EfficientNet) when a GPU/Colab is
+  available; swap in at `training/features.py`.
+- More images per class, especially dry ginger and poppy seeds.
+- Whole vs powder as separate classes; YOLO for multi-spice detection.
+- Verified feedback loop: user corrections reviewed before retraining.
+- Authentication and per-user history.
+
+## Licence / data credit
+
+Code: personal project by Banoth Shashikanth. Dataset images: Wikimedia Commons
+contributors under their recorded free licences — see `dataset/manifest.json`.

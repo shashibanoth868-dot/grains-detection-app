@@ -1,0 +1,419 @@
+{
+  "model_version": "spiceai-classical-1.0.0",
+  "model_type": "HistGradientBoosting",
+  "trained_at": "2026-12-27T13:48:32.061357+00:00",
+  "approach": "Classical ML (scikit-learn) on engineered image features; PyTorch transfer learning infeasible in this environment (no GPU, tight RAM).",
+  "feature_config": {
+    "version": "spice-features-v1",
+    "image_size": 128,
+    "rgb_hist_bins": 16,
+    "hsv_hist_bins": [
+      18,
+      8,
+      8
+    ],
+    "gray_hist_bins": 16,
+    "lbp_bins": 59,
+    "hog_bins": 9,
+    "hog_cells": [
+      2,
+      2
+    ]
+  },
+  "feature_dim": 257,
+  "labels": [
+    "turmeric",
+    "red_chilli",
+    "black_pepper",
+    "cumin",
+    "coriander",
+    "cardamom",
+    "cloves",
+    "cinnamon",
+    "mustard_seeds",
+    "fenugreek",
+    "fennel",
+    "ginger",
+    "garlic",
+    "star_anise",
+    "nutmeg",
+    "bay_leaf",
+    "saffron",
+    "poppy_seeds",
+    "sesame_seeds",
+    "dry_ginger"
+  ],
+  "classes_missing_from_train": [],
+  "val_source": "dataset/val",
+  "augment_copies_per_train_image": 1,
+  "seed": 42,
+  "counts_raw_on_disk": {
+    "train": {
+      "turmeric": 35,
+      "red_chilli": 35,
+      "black_pepper": 35,
+      "cumin": 35,
+      "coriander": 35,
+      "cardamom": 35,
+      "cloves": 35,
+      "cinnamon": 35,
+      "mustard_seeds": 35,
+      "fenugreek": 35,
+      "fennel": 35,
+      "ginger": 35,
+      "garlic": 35,
+      "star_anise": 35,
+      "nutmeg": 35,
+      "bay_leaf": 33,
+      "saffron": 35,
+      "poppy_seeds": 19,
+      "sesame_seeds": 35,
+      "dry_ginger": 12
+    },
+    "val": {
+      "turmeric": 8,
+      "red_chilli": 8,
+      "black_pepper": 8,
+      "cumin": 8,
+      "coriander": 8,
+      "cardamom": 8,
+      "cloves": 8,
+      "cinnamon": 8,
+      "mustard_seeds": 8,
+      "fenugreek": 8,
+      "fennel": 8,
+      "ginger": 8,
+      "garlic": 8,
+      "star_anise": 8,
+      "nutmeg": 8,
+      "bay_leaf": 7,
+      "saffron": 8,
+      "poppy_seeds": 4,
+      "sesame_seeds": 8,
+      "dry_ginger": 3
+    },
+    "test": {
+      "turmeric": 7,
+      "red_chilli": 7,
+      "black_pepper": 7,
+      "cumin": 7,
+      "coriander": 7,
+      "cardamom": 7,
+      "cloves": 7,
+      "cinnamon": 7,
+      "mustard_seeds": 7,
+      "fenugreek": 7,
+      "fennel": 7,
+      "ginger": 7,
+      "garlic": 7,
+      "star_anise": 7,
+      "nutmeg": 7,
+      "bay_leaf": 7,
+      "saffron": 7,
+      "poppy_seeds": 4,
+      "sesame_seeds": 7,
+      "dry_ginger": 3
+    }
+  },
+  "counts_usable_after_cleaning": {
+    "train": {
+      "turmeric": 35,
+      "red_chilli": 35,
+      "black_pepper": 35,
+      "cumin": 34,
+      "coriander": 34,
+      "cardamom": 35,
+      "cloves": 33,
+      "cinnamon": 35,
+      "mustard_seeds": 34,
+      "fenugreek": 35,
+      "fennel": 34,
+      "ginger": 35,
+      "garlic": 35,
+      "star_anise": 33,
+      "nutmeg": 35,
+      "bay_leaf": 33,
+      "saffron": 35,
+      "poppy_seeds": 19,
+      "sesame_seeds": 35,
+      "dry_ginger": 12
+    },
+    "val": {
+      "turmeric": 8,
+      "red_chilli": 8,
+      "black_pepper": 8,
+      "cumin": 7,
+      "coriander": 8,
+      "cardamom": 8,
+      "cloves": 7,
+      "cinnamon": 6,
+      "mustard_seeds": 7,
+      "fenugreek": 8,
+      "fennel": 8,
+      "ginger": 8,
+      "garlic": 8,
+      "star_anise": 6,
+      "nutmeg": 8,
+      "bay_leaf": 7,
+      "saffron": 8,
+      "poppy_seeds": 4,
+      "sesame_seeds": 8,
+      "dry_ginger": 3
+    },
+    "test": {
+      "turmeric": 7,
+      "red_chilli": 7,
+      "black_pepper": 5,
+      "cumin": 6,
+      "coriander": 7,
+      "cardamom": 7,
+      "cloves": 7,
+      "cinnamon": 6,
+      "mustard_seeds": 7,
+      "fenugreek": 7,
+      "fennel": 7,
+      "ginger": 7,
+      "garlic": 7,
+      "star_anise": 7,
+      "nutmeg": 7,
+      "bay_leaf": 7,
+      "saffron": 7,
+      "poppy_seeds": 4,
+      "sesame_seeds": 7,
+      "dry_ginger": 3
+    }
+  },
+  "train_rows_with_augmentation": 1302,
+  "corrupt_excluded": [],
+  "duplicates_excluded": [
+    {
+      "path": "/home/hatch/workspace/grains-detection-app/dataset/train/cumin/cumin_0025.jpg",
+      "split": "train",
+      "label": "cumin",
+      "duplicate_of": "/home/hatch/workspace/grains-detection-app/dataset/train/turmeric/turmeric_0024.jpg",
+      "cross_split": false
+    },
+    {
+      "path": "/home/hatch/workspace/grains-detection-app/dataset/train/coriander/coriander_0007.jpg",
+      "split": "train",
+      "label": "coriander",
+      "duplicate_of": "/home/hatch/workspace/grains-detection-app/dataset/train/turmeric/turmeric_0024.jpg",
+      "cross_split": false
+    },
+    {
+      "path": "/home/hatch/workspace/grains-detection-app/dataset/train/cloves/cloves_0015.jpg",
+      "split": "train",
+      "label": "cloves",
+      "duplicate_of": "/home/hatch/workspace/grains-detection-app/dataset/train/cardamom/cardamom_0012.jpg",
+      "cross_split": false
+    },
+    {
+      "path": "/home/hatch/workspace/grains-detection-app/dataset/train/cloves/cloves_0032.jpg",
+      "split": "train",
+      "label": "cloves",
+      "duplicate_of": "/home/hatch/workspace/grains-detection-app/dataset/train/black_pepper/black_pepper_0027.jpg",
+      "cross_split": false
+    },
+    {
+      "path": "/home/hatch/workspace/grains-detection-app/dataset/train/mustard_seeds/mustard_seeds_0015.jpg",
+      "split": "train",
+      "label": "mustard_seeds",
+      "duplicate_of": "/home/hatch/workspace/grains-detection-app/dataset/train/cumin/cumin_0024.jpg",
+      "cross_split": false
+    },
+    {
+      "path": "/home/hatch/workspace/grains-detection-app/dataset/train/fennel/fennel_0018.jpg",
+      "split": "train",
+      "label": "fennel",
+      "duplicate_of": "/home/hatch/workspace/grains-detection-app/dataset/train/fenugreek/fenugreek_0017.jpg",
+      "cross_split": false
+    },
+    {
+      "path": "/home/hatch/workspace/grains-detection-app/dataset/train/star_anise/star_anise_0022.jpg",
+      "split": "train",
+      "label": "star_anise",
+      "duplicate_of": "/home/hatch/workspace/grains-detection-app/dataset/train/cinnamon/cinnamon_0027.jpg",
+      "cross_split": false
+    },
+    {
+      "path": "/home/hatch/workspace/grains-detection-app/dataset/train/star_anise/star_anise_0030.jpg",
+      "split": "train",
+      "label": "star_anise",
+      "duplicate_of": "/home/hatch/workspace/grains-detection-app/dataset/train/fennel/fennel_0007.jpg",
+      "cross_split": false
+    },
+    {
+      "path": "/home/hatch/workspace/grains-detection-app/dataset/val/cumin/cumin_0002.jpg",
+      "split": "val",
+      "label": "cumin",
+      "duplicate_of": "/home/hatch/workspace/grains-detection-app/dataset/train/fenugreek/fenugreek_0017.jpg",
+      "cross_split": true
+    },
+    {
+      "path": "/home/hatch/workspace/grains-detection-app/dataset/val/cloves/cloves_0005.jpg",
+      "split": "val",
+      "label": "cloves",
+      "duplicate_of": "/home/hatch/workspace/grains-detection-app/dataset/train/star_anise/star_anise_0020.jpg",
+      "cross_split": true
+    },
+    {
+      "path": "/home/hatch/workspace/grains-detection-app/dataset/val/cinnamon/cinnamon_0004.jpg",
+      "split": "val",
+      "label": "cinnamon",
+      "duplicate_of": "/home/hatch/workspace/grains-detection-app/dataset/train/black_pepper/black_pepper_0027.jpg",
+      "cross_split": true
+    },
+    {
+      "path": "/home/hatch/workspace/grains-detection-app/dataset/val/cinnamon/cinnamon_0005.jpg",
+      "split": "val",
+      "label": "cinnamon",
+      "duplicate_of": "/home/hatch/workspace/grains-detection-app/dataset/train/fennel/fennel_0007.jpg",
+      "cross_split": true
+    },
+    {
+      "path": "/home/hatch/workspace/grains-detection-app/dataset/val/mustard_seeds/mustard_seeds_0006.jpg",
+      "split": "val",
+      "label": "mustard_seeds",
+      "duplicate_of": "/home/hatch/workspace/grains-detection-app/dataset/train/cumin/cumin_0005.jpg",
+      "cross_split": true
+    },
+    {
+      "path": "/home/hatch/workspace/grains-detection-app/dataset/val/star_anise/star_anise_0002.jpg",
+      "split": "val",
+      "label": "star_anise",
+      "duplicate_of": "/home/hatch/workspace/grains-detection-app/dataset/val/fennel/fennel_0001.jpg",
+      "cross_split": false
+    },
+    {
+      "path": "/home/hatch/workspace/grains-detection-app/dataset/val/star_anise/star_anise_0004.jpg",
+      "split": "val",
+      "label": "star_anise",
+      "duplicate_of": "/home/hatch/workspace/grains-detection-app/dataset/train/fennel/fennel_0005.jpg",
+      "cross_split": true
+    },
+    {
+      "path": "/home/hatch/workspace/grains-detection-app/dataset/test/black_pepper/black_pepper_0002.jpg",
+      "split": "test",
+      "label": "black_pepper",
+      "duplicate_of": "/home/hatch/workspace/grains-detection-app/dataset/val/turmeric/turmeric_0003.jpg",
+      "cross_split": true
+    },
+    {
+      "path": "/home/hatch/workspace/grains-detection-app/dataset/test/black_pepper/black_pepper_0006.jpg",
+      "split": "test",
+      "label": "black_pepper",
+      "duplicate_of": "/home/hatch/workspace/grains-detection-app/dataset/train/saffron/saffron_0029.jpg",
+      "cross_split": true
+    },
+    {
+      "path": "/home/hatch/workspace/grains-detection-app/dataset/test/cumin/cumin_0004.jpg",
+      "split": "test",
+      "label": "cumin",
+      "duplicate_of": "/home/hatch/workspace/grains-detection-app/dataset/train/cloves/cloves_0001.jpg",
+      "cross_split": true
+    },
+    {
+      "path": "/home/hatch/workspace/grains-detection-app/dataset/test/cinnamon/cinnamon_0003.jpg",
+      "split": "test",
+      "label": "cinnamon",
+      "duplicate_of": "/home/hatch/workspace/grains-detection-app/dataset/train/fennel/fennel_0005.jpg",
+      "cross_split": true
+    }
+  ],
+  "candidates": [
+    {
+      "model_type": "HistGradientBoosting",
+      "best_iterations": 100,
+      "val_accuracy": 0.32867132867132864,
+      "val_log_loss": 2.426348203994185,
+      "checkpoints": [
+        50,
+        100,
+        200
+      ],
+      "history": {
+        "train_loss": [
+          0.12308838060866215,
+          0.025249683087248915,
+          0.006869631752675502
+        ],
+        "val_loss": [
+          2.4329225708767526,
+          2.426348203994185,
+          2.493244483550919
+        ],
+        "train_acc": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "val_acc": [
+          0.3076923076923077,
+          0.32867132867132864,
+          0.32167832167832167
+        ]
+      }
+    },
+    {
+      "model_type": "ExtraTrees",
+      "best_iterations": 200,
+      "val_accuracy": 0.3006993006993007,
+      "val_log_loss": 2.4084040149698707,
+      "checkpoints": [
+        100,
+        200
+      ],
+      "history": {
+        "train_loss": [
+          0.29820363696383734,
+          0.29856812212016176
+        ],
+        "val_loss": [
+          2.7751565921085084,
+          2.4084040149698707
+        ],
+        "train_acc": [
+          1.0,
+          1.0
+        ],
+        "val_acc": [
+          0.2727272727272727,
+          0.3006993006993007
+        ]
+      }
+    }
+  ],
+  "best_val_accuracy": 0.32867132867132864,
+  "best_val_log_loss": 2.426348203994185,
+  "epochs": 100,
+  "history": {
+    "train_loss": [
+      0.12308838060866215,
+      0.025249683087248915,
+      0.006869631752675502
+    ],
+    "val_loss": [
+      2.4329225708767526,
+      2.426348203994185,
+      2.493244483550919
+    ],
+    "train_acc": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "val_acc": [
+      0.3076923076923077,
+      0.32867132867132864,
+      0.32167832167832167
+    ]
+  },
+  "history_iterations": [
+    50,
+    100,
+    200
+  ],
+  "history_note": "History points are measured at iteration checkpoints (history_iterations), not every single iteration; loss is log-loss. Train metrics use unaugmented train originals only.",
+  "early_stopping_equivalent": "Validation-accuracy checkpoint selection over iteration counts; HGB learning_rate=0.08 fixed (no LR schedule in sklearn HGB -- small step size + val-based stopping is the equivalent control).",
+  "training_seconds": 251.74
+}
