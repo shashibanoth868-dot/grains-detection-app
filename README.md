@@ -1,5 +1,15 @@
 # SpiceAI — Intelligent Spice Recognition & Classification System
 
+> ## ⚠️ Mundhu idhi chaduvu — Clone vs Zip
+>
+> - **GitHub clone chesthe:** trained model + dataset photos repo lo levu.
+>   Mundhu `python scripts/collect_dataset.py` tarvata `python train.py`
+>   run cheyyali. Lekapothe app **browser mode** lo work avthundi
+>   (approximate detection), backend predict "Model train cheyyali" ani chepthundi.
+> - **Zip use chesthe:** trained model zip lone undi — unzip chesi
+>   `pip install -r requirements.txt` tarvata direct ga `python app.py` run cheyyi.
+>
+
 SpiceAI is an AI-powered spice detection application. Upload or capture a spice
 photo and the trained model predicts which of 20 supported spices it is, with a
 confidence score, top-3 predictions, spice information, detection history,

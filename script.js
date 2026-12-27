@@ -22,6 +22,7 @@ const pretty = (label) => String(label || "").replace(/_/g, " ")
 let apiBase = (localStorage.getItem("spiceai_api_base") || "").replace(/\/$/, "");
 let threshold = Number(localStorage.getItem("spiceai_threshold") || 50);
 let backendOk = false;
+let modelMissing = false;
 let spices = SPICES_FALLBACK.slice();
 let currentFile = null;
 let lastDetectionId = null;
@@ -33,33 +34,59 @@ async function api(path, options, timeoutMs) {
     const res = await fetch(apiBase + path, { ...(options || {}), signal: ctrl.signal });
     let data = null;
     try { data = await res.json(); } catch (e) { /* non-JSON */ }
-    if (!res.ok) throw new Error((data && data.error) || ("HTTP " + res.status));
+    if (!res.ok) {
+      const err = new Error((data && data.error) || ("HTTP " + res.status));
+      err.status = res.status; err.code = data && data.code;
+      err.modelMissing = !!(data && data.model_missing);
+      throw err;
+    }
     return data;
   } finally { clearTimeout(timer); }
 }
-function setBackend(ok) {
+function setBackend(ok, missing) {
   backendOk = ok;
-  $("backendBanner").hidden = ok;
+  modelMissing = !!missing;
+  const banner = $("backendBanner");
+  banner.hidden = ok && !modelMissing;
+  if (modelMissing) {
+    banner.innerHTML = "⚠️ Backend connected, kani model train cheyyaledhu — " +
+      "<b>Model train cheyyali — <code>python scripts/collect_dataset.py</code>, " +
+      "<code>python train.py</code> run cheyyi, leda zip use cheyyi.</b> " +
+      "Appudu varaku browser mode lo detection work avthundi. " +
+      '<button class="btn gold small" id="backendHelpBtn" type="button">Ela run cheyyali?</button>';
+    const b = $("backendHelpBtn");
+    if (b) b.addEventListener("click", backendHelp);
+  }
   const pill = $("backendStatus");
   if (pill) {
-    pill.textContent = ok ? "● Backend connected" : "● Browser mode";
-    pill.className = "status-pill " + (ok ? "on" : "off");
+    pill.textContent = modelMissing ? "● Backend up · model missing"
+      : ok ? "● Backend connected" : "● Browser mode";
+    pill.className = "status-pill " + (ok && !modelMissing ? "on" : "off");
   }
 }
 async function checkBackend() {
-  try { await api("/api/health", {}, 2500); setBackend(true); return true; }
+  try {
+    const h = await api("/api/health", {}, 2500);
+    setBackend(true, h && h.model_trained === false);
+    return true;
+  }
   catch (e) { /* try local backend when hosted on GitHub Pages */ }
   if (!apiBase && location.protocol === "https:") {
     try {
       const res = await fetch("http://localhost:5000/api/health",
         { signal: AbortSignal.timeout(2000) });
-      if (res.ok) { apiBase = "http://localhost:5000"; setBackend(true); return true; }
+      if (res.ok) {
+        apiBase = "http://localhost:5000";
+        let missing = false;
+        try { const h = await res.json(); missing = h.model_trained === false; } catch (e) {}
+        setBackend(true, missing); return true;
+      }
     } catch (e) { /* backend really offline */ }
   }
   setBackend(false);
   return false;
 }
-setInterval(() => { if (!backendOk) checkBackend(); }, 15000);
+setInterval(() => { if (!backendOk || modelMissing) checkBackend(); }, 15000);
 
 function backendHelp() {
   $("modalContent").innerHTML = `<h2>Full model ela run cheyyali?</h2>
@@ -319,8 +346,13 @@ $("detectBtn").addEventListener("click", async () => {
         r = await api("/api/predict", { method: "POST", body: form }, 20000);
         r.mode = "backend";
       } catch (e) {
-        if (/HTTP 4/.test(e.message)) throw e; // real validation error
-        setBackend(false); // backend went away -> browser mode below
+        if (e.status === 503 && (e.modelMissing || e.code === "model_missing")) {
+          setBackend(true, true); // backend up, only model missing
+          err.textContent = "Model train cheyyali — python scripts/collect_dataset.py, " +
+            "python train.py run cheyyi, leda zip use cheyyi. Browser mode result chupistunna.";
+          err.hidden = false;
+        } else if (e.status >= 400 && e.status < 500) throw e;
+        else setBackend(false); // backend went away -> browser mode below
       }
     }
     if (!r) r = await browserDetectFile(currentFile);
@@ -341,7 +373,7 @@ function renderResult(r) {
   const imgSrc = /^(data:|blob:)/.test(r.image_url || "")
     ? r.image_url : apiBase + (r.image_url || "");
   panel.innerHTML = `<div class="result glass">
-    ${r.mode === "browser" ? `<div class="mode-note">🌐 Browser mode (backend offline) — approximate result (~${Math.round(BROWSER_MODEL.test_accuracy * 100)}% test accuracy). Full model kosam laptop lo <code>python app.py</code> run cheyyi.</div>` : ""}
+    ${r.mode === "browser" ? `<div class="mode-note">🌐 Browser mode (${modelMissing ? "backend up, model missing" : "backend offline"}) — approximate result (~${Math.round(BROWSER_MODEL.test_accuracy * 100)}% test accuracy). Full model kosam laptop lo <code>python app.py</code> run cheyyi.</div>` : ""}
     ${uncertain ? `<div class="uncertain">⚠️ Unable to identify this spice confidently. Please upload a clearer image.</div>` : ""}
     <div class="result-grid">
       <img class="main" src="${esc(imgSrc)}" alt="Detected spice"
@@ -438,8 +470,16 @@ $("batchInput").addEventListener("change", async () => {
     if (backendOk) {
       const form = new FormData();
       files.forEach((f) => form.append("images", f));
-      try { data = await api("/api/predict/batch", { method: "POST", body: form }, 30000); }
-      catch (e) { setBackend(false); }
+      try {
+        data = await api("/api/predict/batch", { method: "POST", body: form }, 30000);
+        if (data.results && data.results.length &&
+            data.results.every((x) => x.status === 503 && x.model_missing)) {
+          setBackend(true, true); data = null; // browser-mode fallback below
+        }
+      } catch (e) {
+        if (e.status === 503 && e.modelMissing) setBackend(true, true);
+        else setBackend(false);
+      }
     }
     if (!data) {
       const results = [];

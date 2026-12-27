@@ -10,6 +10,7 @@ import csv
 import io
 import json
 import os
+import re
 import sqlite3
 import time
 import uuid
@@ -28,6 +29,9 @@ REPORTS_DIR = os.path.join(BASE, "reports")
 ALLOWED_EXT = {"jpg", "jpeg", "png"}
 MAX_BYTES = 8 * 1024 * 1024
 UNCERTAIN_MSG = "Unable to identify this spice confidently. Please upload a clearer image."
+MODEL_MISSING_MSG = ("Model train cheyyali — python scripts/collect_dataset.py, "
+                     "python train.py run cheyyi, leda zip use cheyyi")
+MODEL_PATH = os.path.join(BASE, "models", "model.pkl")
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = MAX_BYTES * 4  # batch headroom; per-file checked below
@@ -203,9 +207,8 @@ def run_prediction(file_storage):
 
     fn = get_predictor()
     if fn is None:
-        return {"error": "Model not trained yet. Run the training pipeline, "
-                         "then restart the server.",
-                "detail": _predictor["error"]}, 503
+        return {"error": MODEL_MISSING_MSG, "code": "model_missing",
+                "model_missing": True, "detail": _predictor["error"]}, 503
 
     saved_name = f"{datetime.now():%Y%m%d%H%M%S}_{uuid.uuid4().hex[:8]}_{name}"
     path = os.path.join(UPLOAD_DIR, saved_name)
@@ -250,7 +253,8 @@ def run_prediction(file_storage):
 
 @app.route("/api/health")
 def health():
-    return jsonify(status="ok", app="SpiceAI", spices=len(SPICES))
+    return jsonify(status="ok", app="SpiceAI", spices=len(SPICES),
+                   model_trained=os.path.exists(MODEL_PATH))
 
 
 @app.route("/api/predict", methods=["POST"])
@@ -322,7 +326,30 @@ def api_spice_image(spice_id):
             for fname in sorted(os.listdir(folder)):
                 if fname.lower().rsplit(".", 1)[-1] in ALLOWED_EXT:
                     return send_from_directory(folder, fname)
-    return jsonify(error="No dataset image available for this spice"), 404
+    # Fresh clone has no dataset/ images (excluded from GitHub): never 404.
+    # Serve a generated deep-green/gold SVG profile card for the spice.
+    spice = get_spice(label)
+    name = (spice.get("name") or label.replace("_", " ").title())
+    emoji = spice.get("emoji") or "🌿"
+    color = spice.get("color") or "#d4af37"
+    if not re.fullmatch(r"#[0-9a-fA-F]{3,8}", str(color)):
+        color = "#d4af37"
+    def esc(t):
+        return (str(t).replace("&", "&amp;").replace("<", "&lt;")
+                .replace(">", "&gt;").replace('"', "&quot;"))
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#06281c"/><stop offset="1" stop-color="#0b3d2a"/>
+</linearGradient></defs>
+<rect width="800" height="600" fill="url(#g)"/>
+<circle cx="400" cy="235" r="130" fill="{color}" opacity="0.22"/>
+<circle cx="400" cy="235" r="104" fill="none" stroke="#d4af37" stroke-width="5"/>
+<text x="400" y="278" font-size="104" text-anchor="middle">{esc(emoji)}</text>
+<text x="400" y="430" font-family="Georgia,serif" font-size="54" fill="#f5eeda" text-anchor="middle">{esc(name)}</text>
+<text x="400" y="482" font-family="Arial,sans-serif" font-size="24" fill="#d4af37" text-anchor="middle">SpiceAI</text>
+</svg>"""
+    return Response(svg, mimetype="image/svg+xml",
+                    headers={"Cache-Control": "public, max-age=86400"})
 
 
 # ------------------------------------------------------------------ history

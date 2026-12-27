@@ -1,7 +1,7 @@
 "use strict";
 /* SpiceAI PWA service worker: cache the app shell for offline use.
    API calls (/api/) are never cached — detection needs the live backend. */
-const CACHE = "spiceai-v2";
+const CACHE = "spiceai-v3";
 const ASSETS = [
   "./",
   "./index.html",
