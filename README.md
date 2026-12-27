@@ -63,8 +63,9 @@ name, Hindi/Telugu names, uses, storage) in one app.
 - Split 70/15/15 train/val/test (659/150/133), seed 42, near-duplicates grouped
   into the same split to avoid leakage; exact duplicates removed.
 - Raw images are **not** committed to GitHub (148 MB); rebuild them with
-  `python scripts/collect_dataset.py`. The trained model and reports **are**
-  committed, so the app runs without the dataset.
+  `python scripts/collect_dataset.py`. Reports and labels are committed; the
+  trained model binary (`models/model.pkl`) is in the local zip, and after a
+  fresh clone you train it once with Step 6 below (needs the dataset).
 
 ## Preprocessing
 
