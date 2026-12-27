@@ -13,13 +13,13 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=20261227-fix1">
+<link rel="stylesheet" href="style.css?v=20261227-nav1">
 </head>
 <body>
 <header class="topbar">
   <div class="wrap topbar-in">
     <button class="logo" data-nav="home" aria-label="SpiceAI home">🌿 Spice<span>AI</span></button>
-    <nav class="nav" id="mainNav">
+    <nav class="nav" id="mainNav" aria-label="Main navigation">
       <button data-nav="home">Home</button>
       <button data-nav="detect">Detect</button>
       <button data-nav="explore">Explore Spices</button>
@@ -29,11 +29,23 @@
       <button data-nav="assistant">AI Assistant</button>
       <button data-nav="about">About</button>
       <button data-nav="settings">Settings</button>
+      <button type="button" class="btn gold small nav-install install-btn">⬇ Install app</button>
     </nav>
-    <span id="backendStatus" class="status-pill off">● Browser mode</span>
-    <button type="button" id="installBtn" class="btn gold small">⬇ Install app</button>
+    <div class="topbar-controls">
+      <span id="backendStatus" class="status-pill off">● Browser mode</span>
+      <button type="button" id="installBtn" class="btn gold small install-btn">⬇ Install app</button>
+      <button type="button" id="menuBtn" class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mainNav">☰</button>
+    </div>
   </div>
 </header>
+<div id="navOverlay" class="nav-overlay" hidden></div>
+<nav class="bottom-nav" aria-label="Quick navigation">
+  <button data-nav="home"><span class="bn-icon">🏠</span>Home</button>
+  <button data-nav="detect"><span class="bn-icon">📷</span>Detect</button>
+  <button data-nav="explore"><span class="bn-icon">🌶️</span>Explore</button>
+  <button data-nav="history"><span class="bn-icon">🕘</span>History</button>
+  <button type="button" id="moreBtn"><span class="bn-icon">☰</span>More</button>
+</nav>
 
 <div id="backendBanner" class="banner" hidden>
   🌐 Backend offline — <b>browser mode</b> lo work avthundi, detection kuda avthundi (approximate).
@@ -198,6 +210,6 @@
 
 <footer class="wrap muted small">SpiceAI · Built by Banoth Shashikanth · CSE, IIT BHU ·
   <a href="https://github.com/shashibanoth868-dot/grains-detection-app">GitHub</a></footer>
-<script src="script.js?v=20261227-fix1"></script>
+<script src="script.js?v=20261227-nav1"></script>
 </body>
 </html>

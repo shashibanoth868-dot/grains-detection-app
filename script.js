@@ -103,10 +103,32 @@ function backendHelp() {
 }
 
 /* ------------------------------------------------------------- navigation */
+const MORE_VIEWS = ["performance", "compare", "assistant", "about", "settings"];
+function closeNav() {
+  const nav = $("mainNav"), overlay = $("navOverlay"), menuBtn = $("menuBtn");
+  if (nav) nav.classList.remove("open");
+  if (overlay) overlay.hidden = true;
+  if (menuBtn) { menuBtn.setAttribute("aria-expanded", "false"); menuBtn.setAttribute("aria-label", "Open menu"); }
+  document.body.style.overflow = "";
+}
+function openNav() {
+  const nav = $("mainNav"), overlay = $("navOverlay"), menuBtn = $("menuBtn");
+  if (nav) nav.classList.add("open");
+  if (overlay) overlay.hidden = false;
+  if (menuBtn) { menuBtn.setAttribute("aria-expanded", "true"); menuBtn.setAttribute("aria-label", "Close menu"); }
+  document.body.style.overflow = "hidden";
+}
+function toggleNav() {
+  const nav = $("mainNav");
+  if (nav && nav.classList.contains("open")) closeNav(); else openNav();
+}
 function show(view) {
   document.querySelectorAll(".view").forEach((v) => { v.hidden = v.id !== "view-" + view; });
-  document.querySelectorAll("#mainNav button").forEach((b) =>
+  document.querySelectorAll("#mainNav button[data-nav], .bottom-nav button[data-nav]").forEach((b) =>
     b.classList.toggle("active", b.dataset.nav === view));
+  const moreBtn = $("moreBtn");
+  if (moreBtn) moreBtn.classList.toggle("active", MORE_VIEWS.includes(view));
+  closeNav();
   if (view === "home") loadDashboard();
   if (view === "history") loadHistory();
   if (view === "performance") loadPerformance();
@@ -114,6 +136,11 @@ function show(view) {
 }
 document.querySelectorAll("[data-nav]").forEach((b) =>
   b.addEventListener("click", () => show(b.dataset.nav)));
+if ($("menuBtn")) $("menuBtn").addEventListener("click", toggleNav);
+if ($("moreBtn")) $("moreBtn").addEventListener("click", openNav);
+if ($("navOverlay")) $("navOverlay").addEventListener("click", closeNav);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeNav(); });
+window.addEventListener("resize", () => { if (window.innerWidth > 1024) closeNav(); });
 
 /* ------------------------------------------------------------------- TTS */
 function speak(spice, lang) {
@@ -809,25 +836,27 @@ $("settingsSave").addEventListener("click", () => {
 
 /* ---------------------------------------------------- PWA install + SW */
 let deferredInstall = null;
-const installBtn = $("installBtn");
+const installBtns = document.querySelectorAll(".install-btn");
+function setInstallHidden(hidden) { installBtns.forEach((b) => { b.hidden = hidden; }); }
 if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone)
-  installBtn.hidden = true;
+  setInstallHidden(true);
 window.addEventListener("beforeinstallprompt", (e) => {
-  e.preventDefault(); deferredInstall = e; installBtn.hidden = false;
+  e.preventDefault(); deferredInstall = e; setInstallHidden(false);
 });
-installBtn.addEventListener("click", async () => {
+installBtns.forEach((btn) => btn.addEventListener("click", async () => {
+  closeNav();
   if (deferredInstall) {
     deferredInstall.prompt();
     await deferredInstall.userChoice;
-    deferredInstall = null; installBtn.hidden = true;
+    deferredInstall = null; setInstallHidden(true);
   } else {
     const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
     alert(isIOS
       ? "iPhone lo Safari lo ee page open cheyyi → Share (⬆) → Add to Home Screen → Add."
       : "Browser menu (⋮) → Install app / Add to Home screen. If the option is missing, refresh and wait a few seconds.");
   }
-});
-window.addEventListener("appinstalled", () => { installBtn.hidden = true; });
+}));
+window.addEventListener("appinstalled", () => { setInstallHidden(true); });
 if ("serviceWorker" in navigator)
   window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 
