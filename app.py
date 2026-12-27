@@ -248,6 +248,11 @@ def run_prediction(file_storage):
     }, 200
 
 
+@app.route("/api/health")
+def health():
+    return jsonify(status="ok", app="SpiceAI", spices=len(SPICES))
+
+
 @app.route("/api/predict", methods=["POST"])
 def api_predict():
     file = request.files.get("image") or next(iter(request.files.values()), None)

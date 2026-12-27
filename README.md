@@ -112,12 +112,18 @@ uploads/                             User uploads (local only)
 
 APIs: `POST /api/predict`, `POST /api/predict/batch`, `GET /api/spices`,
 `GET /api/spices/<id>`, `GET /api/history`, `DELETE /api/history/<id>`,
-`GET /api/model-performance`, `POST /api/feedback`, plus dashboard, PDF report
+`GET /api/model-performance`, `POST /api/feedback`, `GET /api/health`, plus dashboard, PDF report
 and CSV export endpoints.
 
-> **GitHub Pages note:** Pages can only serve the static frontend shell
-> (Explore/Compare/Assistant work offline). AI detection needs the Flask
-> backend running locally — Pages cannot run Python.
+> **GitHub Pages / browser mode:** Pages cannot run Python, so when the
+> Flask backend is offline the app automatically switches to **browser
+> mode**: detection runs in the browser with colour/texture kNN matching
+> against feature profiles from the training images (measured test
+> accuracy ~22%, top-3 ~41% — approximate, and labelled as such in the
+> app). Explore/Compare/Assistant work from bundled data, and history /
+> feedback are saved in localStorage. Start `python app.py` locally and
+> the page auto-connects to the full backend model (27.9% test accuracy)
+> via `GET /api/health` polling.
 
 ---
 

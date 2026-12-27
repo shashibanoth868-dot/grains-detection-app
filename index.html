@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261227-browser1">
 </head>
 <body>
 <header class="topbar">
@@ -30,13 +30,15 @@
       <button data-nav="about">About</button>
       <button data-nav="settings">Settings</button>
     </nav>
+    <span id="backendStatus" class="status-pill off">● Browser mode</span>
     <button type="button" id="installBtn" class="btn gold small">⬇ Install app</button>
   </div>
 </header>
 
 <div id="backendBanner" class="banner" hidden>
-  ⚠️ Backend not connected — run <code>python app.py</code> locally for AI detection.
-  Explore, Compare and the AI Assistant still work with built-in spice data.
+  🌐 Backend offline — <b>browser mode</b> lo work avthundi, detection kuda avthundi (approximate).
+  Full model kosam laptop lo <code>python app.py</code> run cheyyi.
+  <button class="btn gold small" id="backendHelpBtn" type="button">Ela run cheyyali?</button>
 </div>
 
 <main class="wrap">
@@ -91,6 +93,8 @@
           <button class="btn ghost small" id="webcamStopBtn">Stop camera</button>
         </div>
       </div>
+      <p class="muted small" style="margin-top:16px">Photo lekapothe sample try cheyyi:</p>
+      <div id="sampleRow" class="sample-row"></div>
       <p id="detectError" class="error" hidden></p>
       <div id="resultPanel" hidden></div>
       <div id="batchPanel" hidden></div>
@@ -194,6 +198,6 @@
 
 <footer class="wrap muted small">SpiceAI · Built by Banoth Shashikanth · CSE, IIT BHU ·
   <a href="https://github.com/shashibanoth868-dot/grains-detection-app">GitHub</a></footer>
-<script src="script.js"></script>
+<script src="script.js?v=20261227-browser1"></script>
 </body>
 </html>
